@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %}
+  Tela do atendimento Web — entrada do chat, histórico de mensagens e envio.
+  Estrutura e estilos (issue #13); os atributos HTMX virão na issue #14.
+
+  Contexto esperado (views da issue #15):
+    mensagens  — lista de mensagens (objetos Message ou dicts com role,
+                 content, created_at e, opcionalmente, insufficient)
+    carregando — truthy exibe o indicador de digitação
+    erro       — truthy exibe o estado de erro com opção de repetir
+{% endcomment %}
+
+{% block title %}Atendimento — Nexus Atendimento{% endblock %}
+{% block body_class %}page-chat{% endblock %}
+{% block main_class %}site-main--chat{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="chat">
+        <header class="chat__header">
+            <div class="chat__header-text">
+                <h1 class="chat__title">Atendimento</h1>
+                <p class="chat__subtitle">Respostas com base na base de conhecimento</p>
+            </div>
+            {# Rota do histórico definida na issue #15. #}
+            <a href="/historico/" class="chat__history-link">Histórico</a>
+        </header>
+
+        <ol class="chat__messages" aria-live="polite" aria-relevant="additions">
+            {% if mensagens %}
+                {% for mensagem in mensagens %}
+                    {% include "partials/chat_bubble.html" %}
+                {% endfor %}
+            {% else %}
+                {# Entrada do chat: estado inicial sem mensagens (US01, US03). #}
+                <li class="chat__welcome">
+                    <h2 class="chat__welcome-title">Olá! Como posso ajudar?</h2>
+                    <p class="chat__welcome-text">
+                        Faça uma pergunta sobre produtos, serviços ou políticas
+                        da empresa. As respostas são fundamentadas na base de
+                        conhecimento, com a fonte indicada.
+                    </p>
+                    <p class="chat__suggestions-label">Exemplos de perguntas</p>
+                    <ul class="chat__suggestions">
+                        <li class="chat__suggestion">Como funciona a política de devolução?</li>
+                        <li class="chat__suggestion">Qual é o prazo de entrega dos pedidos?</li>
+                        <li class="chat__suggestion">Quais formas de pagamento são aceitas?</li>
+                    </ul>
+                </li>
+            {% endif %}
+        </ol>
+
+        {# Alvo das trocas do HTMX (issue #14): digitação, erro e resposta. #}
+        <div class="chat__status" id="chat-status" role="status">
+            {% if carregando %}
+                {% include "partials/chat_typing.html" %}
+            {% endif %}
+            {% if erro %}
+                {% include "partials/chat_error.html" %}
+            {% endif %}
+        </div>
+
+        {# A action será definida pela view da issue #15. #}
+        <form class="chat__form" method="post" action="" id="chat-form">
+            {% csrf_token %}
+            <div class="chat__field">
+                <label class="sr-only" for="chat-input">Digite sua pergunta</label>
+                <input
+                    type="text"
+                    id="chat-input"
+                    name="pergunta"
+                    class="chat__input"
+                    placeholder="Digite sua pergunta..."
+                    autocomplete="off"
+                    required
+                >
+            </div>
+            <button type="submit" class="botao chat__send">Enviar</button>
+        </form>
+    </div>
+{% endblock %}

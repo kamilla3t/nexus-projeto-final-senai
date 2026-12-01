@@ -1,0 +1,17 @@
+{% comment %}
+  Bolha de mensagem do chat — usuário (direita) ou assistente (esquerda).
+
+  Contexto: `mensagem` com role, content, created_at e, opcionalmente,
+  insufficient (True exibe o destaque de conhecimento insuficiente — RN04).
+{% endcomment %}
+<li class="chat-bubble chat-bubble--{{ mensagem.role }}{% if mensagem.insufficient %} chat-bubble--insufficient{% endif %}">
+    <span class="chat-bubble__role">
+        {% if mensagem.role == "user" %}Você{% else %}Nexus{% endif %}
+    </span>
+    <p class="chat-bubble__content">{{ mensagem.content }}</p>
+    {% if mensagem.created_at %}
+        <time class="chat-bubble__time" datetime="{{ mensagem.created_at|date:'c' }}">
+            {{ mensagem.created_at|date:"d/m/Y H:i" }}
+        </time>
+    {% endif %}
+</li>

@@ -7,16 +7,21 @@
     <meta name="description" content="Nexus Atendimento — atendimento inteligente com RAG">
     <title>{% block title %}Nexus Atendimento{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
     <header class="site-header">
         <a href="/" class="site-header__brand">Nexus Atendimento</a>
         <nav class="site-nav" aria-label="Principal">
+            {# Rota do atendimento registrada na issue #15. #}
+            <a href="/">Atendimento</a>
             <a href="{% url 'knowledge:document_list' %}">Base de conhecimento</a>
         </nav>
     </header>
 
-    <main class="site-main">
+    <main id="conteudo" class="site-main {% block main_class %}{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 

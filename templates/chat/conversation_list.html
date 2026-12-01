@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %}
+  Histórico de conversas do usuário (US04).
+  Contexto esperado (view da issue #15): `conversacoes`.
+{% endcomment %}
+
+{% block title %}Histórico de conversas — Nexus Atendimento{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Histórico de conversas</h1>
+
+    {% if conversacoes %}
+        <ul class="conversation-list">
+            {% for conversa in conversacoes %}
+                <li>
+                    {# Rota da conversa definida na issue #15. #}
+                    <a href="/?conversa={{ conversa.pk }}" class="conversation-item">
+                        <span>Conversa #{{ conversa.pk }}</span>
+                        <span class="conversation-item__meta">
+                            {{ conversa.created_at|date:"d/m/Y H:i" }}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="vazio">Nenhuma conversa ainda. Inicie um atendimento para começar.</p>
+    {% endif %}
+{% endblock %}
